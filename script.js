@@ -84,7 +84,8 @@ const dashboardData = {
         { name: "TSSR", url: "./TSSR" },
         { name: "AIS", url: "./AIS" },
         { name: "CDA", url: "./CDA" },
-        { name: "DATA ING", url: "./DE" },
+        { name: "DATA ING", url: "./DATA_ING" },
+        { name: "DATA ENG SDV", url: "./DATA_ING_SDV" },
       ],
     },
     {

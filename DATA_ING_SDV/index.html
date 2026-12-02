@@ -1,0 +1,1900 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      Parcours Data Engineer — Expert·e en ingénierie de données massives et IA
+    </title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #100d18;
+        --surface: #1a1526;
+        --border: #2a1f3a;
+        --text: #ede8f5;
+        --muted: #7060a0;
+        --p0: #c084fc;
+        --p1: #818cf8;
+        --p2: #38bdf8;
+        --p3: #34d399;
+        --p4: #fb923c;
+        --p5: #f472b6;
+        --p6: #facc15;
+        --p7: #a78bfa;
+        --accent: #a78bfa;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Syne", sans-serif;
+        min-height: 100vh;
+        padding: 40px 24px;
+      }
+      .header {
+        text-align: center;
+        margin-bottom: 64px;
+      }
+      .header-badge {
+        display: inline-block;
+        background: rgba(167, 139, 250, 0.1);
+        border: 1px solid rgba(167, 139, 250, 0.3);
+        color: var(--accent);
+        font-family: "Space Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 0.15em;
+        padding: 4px 14px;
+        border-radius: 2px;
+        margin-bottom: 16px;
+      }
+      h1 {
+        font-size: clamp(28px, 5vw, 52px);
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1.1;
+        margin-bottom: 12px;
+      }
+      h1 span {
+        color: var(--accent);
+      }
+      .header-sub {
+        color: var(--muted);
+        font-size: 15px;
+        font-family: "Space Mono", monospace;
+      }
+      .section-title {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 32px;
+        margin-top: 72px;
+      }
+      .section-title h2 {
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      .section-num {
+        width: 32px;
+        height: 32px;
+        border: 1px solid var(--accent);
+        color: var(--accent);
+        font-family: "Space Mono", monospace;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .timeline-wrapper {
+        overflow-x: auto;
+        padding-bottom: 16px;
+      }
+      .timeline {
+        min-width: 1400px;
+        position: relative;
+        padding: 24px 0 0;
+      }
+      .months-axis {
+        display: grid;
+        grid-template-columns: 180px repeat(18, 1fr);
+        margin-bottom: 8px;
+      }
+      .month-tick {
+        text-align: center;
+        font-family: "Space Mono", monospace;
+        font-size: 10px;
+        color: var(--muted);
+      }
+      .month-tick::before {
+        content: "";
+        display: block;
+        width: 1px;
+        height: 6px;
+        background: var(--border);
+        margin: 0 auto 4px;
+      }
+      .layers {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .layer-row {
+        display: grid;
+        grid-template-columns: 180px 1fr;
+        align-items: center;
+        gap: 12px;
+        min-height: 44px;
+      }
+      .layer-label {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--muted);
+        text-align: right;
+        padding-right: 12px;
+        line-height: 1.3;
+      }
+      .layer-track {
+        position: relative;
+        height: 100%;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+      }
+      .grid-bg {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template-columns: repeat(18, 1fr);
+      }
+      .grid-cell {
+        border-left: 1px solid var(--border);
+      }
+      .segment {
+        position: absolute;
+        height: 34px;
+        border-radius: 3px;
+        display: flex;
+        align-items: center;
+        padding: 0 10px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        overflow: hidden;
+        cursor: default;
+        transition:
+          filter 0.2s,
+          transform 0.2s;
+        white-space: nowrap;
+      }
+      .segment:hover {
+        filter: brightness(1.25);
+        transform: translateY(-2px);
+        z-index: 10;
+      }
+      .segment.tiny {
+        padding: 0 3px;
+        font-size: 9px;
+        justify-content: center;
+      }
+      .segment-label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .ph0 {
+        background: rgba(192, 132, 252, 0.2);
+        border: 1px solid rgba(192, 132, 252, 0.5);
+        color: var(--p0);
+      }
+      .ph1 {
+        background: rgba(129, 140, 248, 0.2);
+        border: 1px solid rgba(129, 140, 248, 0.5);
+        color: var(--p1);
+      }
+      .ph2 {
+        background: rgba(56, 189, 248, 0.2);
+        border: 1px solid rgba(56, 189, 248, 0.5);
+        color: var(--p2);
+      }
+      .ph3 {
+        background: rgba(52, 211, 153, 0.2);
+        border: 1px solid rgba(52, 211, 153, 0.5);
+        color: var(--p3);
+      }
+      .ph4 {
+        background: rgba(251, 146, 60, 0.2);
+        border: 1px solid rgba(251, 146, 60, 0.5);
+        color: var(--p4);
+      }
+      .ph5 {
+        background: rgba(244, 114, 182, 0.2);
+        border: 1px solid rgba(244, 114, 182, 0.5);
+        color: var(--p5);
+      }
+      .ph6 {
+        background: rgba(250, 204, 21, 0.2);
+        border: 1px solid rgba(250, 204, 21, 0.5);
+        color: var(--p6);
+      }
+      .ph7 {
+        background: rgba(167, 139, 250, 0.28);
+        border: 1px solid rgba(167, 139, 250, 0.7);
+        color: #d9ccff;
+      }
+      .centre-seg {
+        background: rgba(167, 139, 250, 0.12);
+        border: 1px solid rgba(167, 139, 250, 0.3);
+        color: var(--accent);
+      }
+      .stage-seg {
+        background: rgba(244, 114, 182, 0.08);
+        border: 1px dashed rgba(244, 114, 182, 0.3);
+        color: var(--p5);
+      }
+      .phase-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 24px;
+      }
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+      }
+      .legend-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+        flex-shrink: 0;
+      }
+      .heatmap-container {
+        overflow-x: auto;
+        padding-bottom: 16px;
+      }
+      .heatmap {
+        min-width: 760px;
+      }
+      .heatmap-grid {
+        display: grid;
+        grid-template-columns: 300px repeat(8, 1fr);
+        gap: 3px;
+      }
+      .hm-col-label {
+        text-align: center;
+        font-family: "Space Mono", monospace;
+        font-size: 10px;
+        font-weight: 700;
+        padding: 10px 4px;
+        letter-spacing: 0.04em;
+      }
+      .hm-cell-label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 12px 6px 0;
+        font-size: 12px;
+        line-height: 1.3;
+      }
+      .hm-code {
+        font-family: "Space Mono", monospace;
+        font-size: 10px;
+        padding: 2px 5px;
+        border-radius: 2px;
+        flex-shrink: 0;
+        font-weight: 700;
+        min-width: 44px;
+        text-align: center;
+      }
+      .code-c {
+        background: rgba(167, 139, 250, 0.15);
+        color: var(--accent);
+        border: 1px solid rgba(167, 139, 250, 0.3);
+      }
+      .code-ct {
+        background: rgba(52, 211, 153, 0.15);
+        color: var(--p3);
+        border: 1px solid rgba(52, 211, 153, 0.3);
+      }
+      .hm-cell {
+        border-radius: 3px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 34px;
+        font-family: "Space Mono", monospace;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: default;
+        transition:
+          transform 0.15s,
+          filter 0.15s;
+        position: relative;
+      }
+      .hm-cell:hover {
+        transform: scale(1.06);
+        filter: brightness(1.3);
+        z-index: 5;
+      }
+      .lv0 {
+        background: var(--surface);
+        color: var(--border);
+      }
+      .lv1.c {
+        background: rgba(167, 139, 250, 0.15);
+        color: var(--accent);
+        border: 1px solid rgba(167, 139, 250, 0.25);
+      }
+      .lv2.c {
+        background: rgba(167, 139, 250, 0.35);
+        color: var(--accent);
+        border: 1px solid rgba(167, 139, 250, 0.55);
+      }
+      .lv3.c {
+        background: rgba(167, 139, 250, 0.62);
+        color: #fff;
+        border: 1px solid rgba(167, 139, 250, 0.9);
+      }
+      .lv1.ct {
+        background: rgba(52, 211, 153, 0.13);
+        color: var(--p3);
+        border: 1px solid rgba(52, 211, 153, 0.25);
+      }
+      .lv2.ct {
+        background: rgba(52, 211, 153, 0.33);
+        color: var(--p3);
+        border: 1px solid rgba(52, 211, 153, 0.55);
+      }
+      .lv3.ct {
+        background: rgba(52, 211, 153, 0.6);
+        color: #fff;
+        border: 1px solid rgba(52, 211, 153, 0.9);
+      }
+      .hm-section-header {
+        grid-column: 1/-1;
+        padding: 12px 0 6px;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+        border-top: 1px solid var(--border);
+        margin-top: 6px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .hm-section-header::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+      }
+      .hm-legend {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 20px;
+        font-size: 11px;
+        font-family: "Space Mono", monospace;
+        color: var(--muted);
+        flex-wrap: wrap;
+      }
+      .hm-legend-box {
+        width: 20px;
+        height: 20px;
+        border-radius: 3px;
+        flex-shrink: 0;
+      }
+      #global-tooltip {
+        position: fixed;
+        background: #130f20;
+        border: 1px solid rgba(167, 139, 250, 0.2);
+        padding: 12px 14px;
+        font-size: 11px;
+        border-radius: 6px;
+        white-space: normal;
+        pointer-events: none;
+        z-index: 9999;
+        font-family: "Space Mono", monospace;
+        color: var(--text);
+        width: 290px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7);
+        line-height: 1.5;
+        opacity: 0;
+        transition: opacity 0.12s;
+      }
+      #global-tooltip.visible {
+        opacity: 1;
+      }
+      .tt-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--border);
+      }
+      .tt-phase-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .tt-title {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: var(--accent);
+        text-transform: uppercase;
+      }
+      .tt-level {
+        margin-left: auto;
+        font-size: 9px;
+        padding: 2px 6px;
+        border-radius: 2px;
+        background: rgba(167, 139, 250, 0.1);
+        color: var(--accent);
+        border: 1px solid rgba(167, 139, 250, 0.2);
+        white-space: nowrap;
+      }
+      .tt-section {
+        margin-bottom: 7px;
+      }
+      .tt-section-label {
+        font-size: 9px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 3px;
+      }
+      .tt-activities {
+        list-style: none;
+        padding: 0;
+      }
+      .tt-activities li {
+        font-size: 10px;
+        color: var(--text);
+        padding: 2px 0 2px 10px;
+        position: relative;
+        line-height: 1.4;
+      }
+      .tt-activities li::before {
+        content: "›";
+        position: absolute;
+        left: 0;
+        color: var(--muted);
+      }
+      .tt-tasks {
+        font-size: 10px;
+        color: rgba(237, 232, 245, 0.65);
+        line-height: 1.4;
+      }
+      .tt-tools {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 3px;
+        margin-top: 2px;
+      }
+      .tt-tool {
+        font-size: 9px;
+        padding: 1px 5px;
+        border-radius: 2px;
+        background: rgba(167, 139, 250, 0.1);
+        border: 1px solid rgba(167, 139, 250, 0.2);
+        color: var(--accent);
+      }
+      .tt-empty {
+        font-size: 10px;
+        color: var(--muted);
+        font-style: italic;
+      }
+      .footer {
+        margin-top: 80px;
+        text-align: center;
+        font-family: "Space Mono", monospace;
+        font-size: 10px;
+        color: var(--muted);
+        letter-spacing: 0.08em;
+      }
+      .timeline-band {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+        padding: 10px 14px;
+        background: rgba(167, 139, 250, 0.05);
+        border: 1px solid rgba(167, 139, 250, 0.15);
+        border-radius: 4px;
+        font-family: "Space Mono", monospace;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .timeline-band span {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .band-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 2px;
+        flex-shrink: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="global-tooltip"></div>
+
+    <div class="header">
+      <div class="header-badge">RNCP40167 · Niveau 7</div>
+      <h1>
+        Parcours <span>Data Engineer</span><br />Expert·e en ingénierie de
+        données massives &amp; IA
+      </h1>
+      <p class="header-sub">
+        630h en centre · 18 mois · Alternance 1 semaine centre / 3 semaines
+        entreprise
+      </p>
+    </div>
+
+    <div class="section-title">
+      <div class="section-num">01</div>
+      <h2>Frise chronologique en couches</h2>
+    </div>
+
+    <div class="timeline-band">
+      <span
+        ><div
+          class="band-dot"
+          style="
+            background: var(--accent);
+            border: 1px solid rgba(167, 139, 250, 0.5);
+          "
+        ></div>
+        1 semaine / cycle : formation en centre (35h)</span
+      >
+      <span
+        ><div
+          class="band-dot"
+          style="
+            background: var(--p5);
+            border: 1px dashed rgba(244, 114, 182, 0.4);
+          "
+        ></div>
+        3 semaines / cycle : activité en entreprise</span
+      >
+      <span
+        ><div
+          class="band-dot"
+          style="
+            background: var(--p7);
+            border: 1px solid rgba(167, 139, 250, 0.7);
+          "
+        ></div>
+        M17–M18 : Préparation &amp; examen de certification (70h)</span
+      >
+    </div>
+
+    <div class="timeline-wrapper">
+      <div class="timeline">
+        <div class="months-axis" id="axis"><div></div></div>
+        <div class="layers" id="frise"></div>
+      </div>
+    </div>
+
+    <div class="phase-legend" id="phase-legend"></div>
+
+    <div class="section-title">
+      <div class="section-num">02</div>
+      <h2>Heatmap — Progression des compétences par phase</h2>
+    </div>
+
+    <div class="heatmap-container">
+      <div class="heatmap"><div class="heatmap-grid" id="heatmap"></div></div>
+    </div>
+
+    <div class="hm-legend">
+      <span>Niveau :</span>
+      <div
+        class="hm-legend-box lv0"
+        style="border: 1px solid var(--border)"
+      ></div>
+      <span>—</span>
+      <div
+        class="hm-legend-box"
+        style="
+          background: rgba(167, 139, 250, 0.15);
+          border: 1px solid rgba(167, 139, 250, 0.3);
+        "
+      ></div>
+      <span>1 · Imiter</span>
+      <div
+        class="hm-legend-box"
+        style="
+          background: rgba(167, 139, 250, 0.35);
+          border: 1px solid rgba(167, 139, 250, 0.55);
+        "
+      ></div>
+      <span>2 · Adapter</span>
+      <div
+        class="hm-legend-box"
+        style="
+          background: rgba(167, 139, 250, 0.62);
+          border: 1px solid rgba(167, 139, 250, 0.9);
+        "
+      ></div>
+      <span>3 · Transposer</span>
+      &nbsp;·&nbsp;
+      <div
+        class="hm-legend-box"
+        style="
+          background: rgba(167, 139, 250, 0.35);
+          border: 1px solid rgba(167, 139, 250, 0.5);
+        "
+      ></div>
+      <span>Compétences métier (C)</span>
+      <div
+        class="hm-legend-box"
+        style="
+          background: rgba(52, 211, 153, 0.33);
+          border: 1px solid rgba(52, 211, 153, 0.5);
+        "
+      ></div>
+      <span>Transversales (CT)</span>
+    </div>
+    <p class="hm-legend" style="margin-top: 10px">
+      Pour les plages « niveau 1 à 2 », la cellule affiche le niveau le plus
+      élevé. Phase 7 : consolidation des compétences ayant atteint le niveau 3.
+    </p>
+
+    <div class="footer">
+      Expert·e en ingénierie de données massives &amp; IA · Simplon · RNCP40167
+      · Niveau 7
+    </div>
+
+    <script>
+      const DATA = {
+        phases: [
+          {
+            name: "Phase 0 · La Prairie",
+            color: "#c084fc",
+            acts: [
+              "Faire évoluer un script de collecte et d'agrégation",
+              "Corriger un bug dans un script",
+              "Découvrir le métier & la veille",
+            ],
+            tools: ["Terminal", "Bash", "SQL / SGBD", "Git"],
+          },
+          {
+            name: "Phase 1 · ETL & bases de données",
+            color: "#818cf8",
+            acts: [
+              "Mettre à jour la procédure d'ETL vers un Datamart",
+              "Mettre à jour un contrat d'interface (API)",
+              "Créer une base Open Data depuis un DWH",
+            ],
+            tools: ["Python", "SQL", "Hive", "Git", "MERISE", "API REST"],
+          },
+          {
+            name: "Phase 2 · Infrastructure Data",
+            color: "#38bdf8",
+            acts: [
+              "Intégrer de nouveaux jeux de données à un DWH",
+              "Connecter un data lake à de nouvelles sources (RGPD)",
+              "Monitorer l'infrastructure & mettre à jour un tableau de bord",
+            ],
+            tools: [
+              "PySpark",
+              "Hadoop / HDFS",
+              "Azure Data Factory",
+              "Power BI",
+              "Docker",
+              "PostgreSQL",
+              "MongoDB",
+            ],
+          },
+          {
+            name: "Phase 3 · Concevoir ETL & BDD",
+            color: "#34d399",
+            acts: [
+              "Créer de nouveaux flux pour une demande métier",
+              "Optimiser l'orchestration des flux de transformation",
+              "Alimenter un tableau de bord avec un modèle ML",
+            ],
+            tools: [
+              "Airflow",
+              "Dagster",
+              "Airbyte",
+              "dbt",
+              "Talend",
+              "Spark",
+              "FastAPI",
+              "Scikit-learn",
+            ],
+          },
+          {
+            name: "Phase 4 · Data warehouse",
+            color: "#fb923c",
+            acts: [
+              "Concevoir un DWH depuis la cartographie des données",
+              "Améliorer la qualité des données d'un flux existant",
+              "Migrer des données On Premise vers le Cloud",
+            ],
+            tools: [
+              "Azure Synapse",
+              "Databricks",
+              "Microsoft Fabric",
+              "Airflow",
+              "dbt",
+              "Talend",
+              "RDF / OWL",
+            ],
+          },
+          {
+            name: "Phase 5 · Data lake",
+            color: "#f472b6",
+            acts: [
+              "Concevoir et créer un data lake à l'échelle d'une organisation",
+              "Mettre en place une démarche DataOps",
+              "Concevoir une collecte de données massives",
+            ],
+            tools: [
+              "Spark",
+              "Kafka",
+              "Hadoop / HDFS",
+              "Kubernetes",
+              "MongoDB",
+              "Dagster",
+            ],
+          },
+          {
+            name: "Phase 6 · Solutions IA",
+            color: "#facc15",
+            acts: [
+              "Analyse statistique avancée des données",
+              "Entraîner des réseaux de neurones & traiter du texte",
+              "Intégrer le modèle dans un pipeline cloud (biais, RGPD, ROI)",
+            ],
+            tools: [
+              "TensorFlow",
+              "PyTorch",
+              "Python",
+              "Azure Data Factory",
+              "Grafana",
+            ],
+          },
+          {
+            name: "Phase 7 · Certification",
+            color: "#a78bfa",
+            acts: [
+              "Revue des livrables techniques et documents",
+              "Revue de la soutenance & examen blanc",
+              "Bilan pédagogique individuel",
+            ],
+            tools: ["Livrables", "Soutenance", "Jury"],
+          },
+        ],
+        secs: [
+          {
+            title: "Bloc 1 · Stratégie du projet — C1 à C9",
+            type: "c",
+            rows: [
+              {
+                code: "C1",
+                label: "Dispositif de veille structuré",
+                levels: [1, 2, 2, 0, 3, 3, 3, 3],
+                rng: [
+                  [1, 1],
+                  [2, 2],
+                  [2, 2],
+                  [0, 0],
+                  [3, 3],
+                  [3, 3],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "C2",
+                label: "Manager l'innovation",
+                levels: [0, 2, 2, 0, 3, 3, 3, 3],
+                rng: [
+                  [0, 0],
+                  [2, 2],
+                  [2, 2],
+                  [0, 0],
+                  [3, 3],
+                  [3, 3],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "C3",
+                label: "Identifier besoins & contraintes client",
+                levels: [0, 0, 0, 2, 2, 3, 3, 3],
+                rng: [
+                  [0, 0],
+                  [0, 0],
+                  [0, 0],
+                  [2, 2],
+                  [2, 2],
+                  [3, 3],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "C4",
+                label: "Analyser les bases de données du SI",
+                levels: [0, 2, 2, 2, 2, 3, 0, 3],
+                rng: [
+                  [0, 0],
+                  [1, 2],
+                  [1, 2],
+                  [2, 2],
+                  [2, 2],
+                  [3, 3],
+                  [0, 0],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "C5",
+                label: "Diagnostiquer la problématique client",
+                levels: [0, 0, 0, 2, 2, 3, 3, 3],
+                rng: [
+                  [0, 0],
+                  [0, 0],
+                  [0, 0],
+                  [2, 2],
+                  [2, 2],
+                  [3, 3],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "C6",
+                label: "Définir une stratégie data / IA",
+                levels: [0, 0, 1, 0, 0, 3, 3, 3],
+                rng: [
+                  [0, 0],
+                  [0, 0],
+                  [1, 1],
+                  [0, 0],
+                  [0, 0],
+                  [3, 3],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "C7",
+                label: "Approche Green IT & Low-tech",
+                levels: [0, 0, 0, 2, 2, 3, 3, 3],
+                rng: [
+                  [0, 0],
+                  [0, 0],
+                  [0, 0],
+                  [2, 2],
+                  [2, 2],
+                  [3, 3],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "C8",
+                label: "Présenter la solution au client",
+                levels: [1, 2, 2, 3, 3, 3, 3, 3],
+                rng: [
+                  [1, 1],
+                  [1, 2],
+                  [2, 2],
+                  [3, 3],
+                  [3, 3],
+                  [3, 3],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "C9",
+                label: "Développer la relation client",
+                levels: [0, 0, 0, 1, 3, 3, 3, 3],
+                rng: [
+                  [0, 0],
+                  [0, 0],
+                  [0, 0],
+                  [1, 1],
+                  [2, 3],
+                  [3, 3],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+            ],
+          },
+          {
+            title: "Bloc 2 · Management de projet — C10 à C18",
+            type: "c",
+            rows: [
+              {
+                code: "C10",
+                label: "Rédiger les spécifications techniques",
+                levels: [0, 0, 0, 2, 2, 3, 0, 3],
+                rng: [
+                  [0, 0],
+                  [0, 0],
+                  [0, 0],
+                  [2, 2],
+                  [2, 2],
+                  [3, 3],
+                  [0, 0],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "C11",
+                label: "Conception méthodologique du projet",
+                levels: [0, 0, 0, 2, 2, 3, 0, 3],
+                rng: [
+                  [0, 0],
+                  [0, 0],
+                  [0, 0],
+                  [2, 2],
+                  [1, 2],
+                  [2, 3],
+                  [0, 0],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "C12",
+                label: "Planifier le projet",
+                levels: [0, 0, 0, 0, 0, 0, 3, 3],
+                rng: [
+                  [0, 0],
+                  [0, 0],
+                  [0, 0],
+                  [0, 0],
+                  [0, 0],
+                  [0, 0],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "C13",
+                label: "Documenter la solution",
+                levels: [0, 0, 0, 2, 2, 3, 3, 3],
+                rng: [
+                  [0, 0],
+                  [0, 0],
+                  [0, 0],
+                  [2, 2],
+                  [2, 2],
+                  [3, 3],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "C14",
+                label: "Contrôler l'avancement (coûts, délais, RSE)",
+                levels: [0, 0, 2, 0, 3, 3, 0, 3],
+                rng: [
+                  [0, 0],
+                  [0, 0],
+                  [1, 2],
+                  [0, 0],
+                  [2, 3],
+                  [3, 3],
+                  [0, 0],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "C15",
+                label: "Estimer et suivre les coûts",
+                levels: [0, 0, 2, 0, 3, 3, 3, 3],
+                rng: [
+                  [0, 0],
+                  [0, 0],
+                  [1, 2],
+                  [0, 0],
+                  [2, 3],
+                  [3, 3],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "C16",
+                label: "Superviser les collaborations",
+                levels: [0, 0, 2, 0, 3, 3, 0, 3],
+                rng: [
+                  [0, 0],
+                  [0, 0],
+                  [1, 2],
+                  [0, 0],
+                  [2, 3],
+                  [3, 3],
+                  [0, 0],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "C17",
+                label: "Mobiliser les parties prenantes",
+                levels: [0, 2, 2, 3, 3, 0, 3, 3],
+                rng: [
+                  [0, 0],
+                  [1, 2],
+                  [2, 2],
+                  [3, 3],
+                  [3, 3],
+                  [0, 0],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "C18",
+                label: "Réseau responsable de partenaires",
+                levels: [0, 0, 0, 2, 3, 3, 3, 3],
+                rng: [
+                  [0, 0],
+                  [0, 0],
+                  [0, 0],
+                  [1, 2],
+                  [2, 3],
+                  [3, 3],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+            ],
+          },
+          {
+            title: "Bloc 3 · Gouvernance, risques & conformité — C19 à C23",
+            type: "c",
+            rows: [
+              {
+                code: "C19",
+                label: "Plan de gouvernance des données",
+                levels: [0, 0, 1, 0, 0, 3, 0, 3],
+                rng: [
+                  [0, 0],
+                  [0, 0],
+                  [1, 1],
+                  [0, 0],
+                  [0, 0],
+                  [3, 3],
+                  [0, 0],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "C20",
+                label: "Plan de reprise d'activité",
+                levels: [0, 0, 2, 0, 3, 0, 0, 3],
+                rng: [
+                  [0, 0],
+                  [0, 0],
+                  [2, 2],
+                  [0, 0],
+                  [3, 3],
+                  [0, 0],
+                  [0, 0],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "C21",
+                label: "Évaluer les risques data",
+                levels: [0, 0, 1, 0, 0, 3, 3, 3],
+                rng: [
+                  [0, 0],
+                  [0, 0],
+                  [1, 1],
+                  [0, 0],
+                  [0, 0],
+                  [3, 3],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "C22",
+                label: "Vérifier normes & référentiels data",
+                levels: [0, 0, 1, 0, 0, 3, 3, 3],
+                rng: [
+                  [0, 0],
+                  [0, 0],
+                  [1, 1],
+                  [0, 0],
+                  [0, 0],
+                  [3, 3],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "C23",
+                label: "Sensibiliser à la gouvernance",
+                levels: [0, 0, 1, 0, 0, 3, 3, 3],
+                rng: [
+                  [0, 0],
+                  [0, 0],
+                  [1, 1],
+                  [0, 0],
+                  [0, 0],
+                  [3, 3],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+            ],
+          },
+          {
+            title: "Bloc 4 · Infrastructures de données — C24 à C32",
+            type: "c",
+            rows: [
+              {
+                code: "C24",
+                label: "Modéliser des entrepôts de données",
+                levels: [1, 1, 2, 2, 3, 3, 0, 3],
+                rng: [
+                  [1, 1],
+                  [1, 1],
+                  [1, 2],
+                  [2, 2],
+                  [3, 3],
+                  [3, 3],
+                  [0, 0],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "C25",
+                label: "Data lakes & data warehouses",
+                levels: [0, 0, 2, 0, 3, 3, 0, 3],
+                rng: [
+                  [0, 0],
+                  [0, 0],
+                  [1, 2],
+                  [0, 0],
+                  [2, 3],
+                  [3, 3],
+                  [0, 0],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "C26",
+                label: "Scalabilité & performance du stockage",
+                levels: [1, 2, 2, 2, 3, 0, 0, 3],
+                rng: [
+                  [1, 1],
+                  [1, 2],
+                  [1, 2],
+                  [2, 2],
+                  [2, 3],
+                  [0, 0],
+                  [0, 0],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "C27",
+                label: "Administration avancée des BDD",
+                levels: [1, 1, 0, 2, 0, 0, 0, 0],
+                rng: [
+                  [1, 1],
+                  [1, 1],
+                  [0, 0],
+                  [2, 2],
+                  [0, 0],
+                  [0, 0],
+                  [0, 0],
+                  [0, 0],
+                ],
+              },
+              {
+                code: "C28",
+                label: "Pipelines sécurisés & temps réel",
+                levels: [0, 0, 0, 2, 0, 3, 3, 3],
+                rng: [
+                  [0, 0],
+                  [0, 0],
+                  [0, 0],
+                  [2, 2],
+                  [0, 0],
+                  [3, 3],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "C29",
+                label: "Sécuriser les infrastructures (ISO 27018)",
+                levels: [0, 0, 1, 0, 0, 3, 3, 3],
+                rng: [
+                  [0, 0],
+                  [0, 0],
+                  [1, 1],
+                  [0, 0],
+                  [0, 0],
+                  [3, 3],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "C30",
+                label: "Déployer sur AWS / GCP / Azure",
+                levels: [0, 0, 2, 0, 3, 3, 3, 3],
+                rng: [
+                  [0, 0],
+                  [0, 0],
+                  [1, 2],
+                  [0, 0],
+                  [2, 3],
+                  [3, 3],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "C31",
+                label: "Pipelines de données cloud",
+                levels: [0, 0, 2, 0, 3, 0, 3, 3],
+                rng: [
+                  [0, 0],
+                  [0, 0],
+                  [1, 2],
+                  [0, 0],
+                  [2, 3],
+                  [0, 0],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "C32",
+                label: "Continuité d'activité cloud",
+                levels: [0, 0, 2, 0, 3, 0, 3, 3],
+                rng: [
+                  [0, 0],
+                  [0, 0],
+                  [2, 2],
+                  [0, 0],
+                  [3, 3],
+                  [0, 0],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+            ],
+          },
+          {
+            title: "Bloc 5 · Solutions data & IA — C33 à C41",
+            type: "c",
+            rows: [
+              {
+                code: "C33",
+                label: "Crawling & scraping à grande échelle",
+                levels: [1, 2, 0, 2, 0, 0, 3, 3],
+                rng: [
+                  [1, 1],
+                  [1, 2],
+                  [0, 0],
+                  [2, 2],
+                  [0, 0],
+                  [0, 0],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "C34",
+                label: "Nettoyage & transformation des datasets",
+                levels: [1, 0, 0, 2, 0, 0, 3, 3],
+                rng: [
+                  [1, 1],
+                  [0, 0],
+                  [0, 0],
+                  [2, 2],
+                  [0, 0],
+                  [0, 0],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "C35",
+                label: "Pré-traiter données non structurées (NLP)",
+                levels: [0, 0, 0, 2, 0, 0, 3, 3],
+                rng: [
+                  [0, 0],
+                  [0, 0],
+                  [0, 0],
+                  [1, 2],
+                  [0, 0],
+                  [0, 0],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "C36",
+                label: "Modèles de deep learning",
+                levels: [0, 0, 0, 2, 0, 0, 3, 3],
+                rng: [
+                  [0, 0],
+                  [0, 0],
+                  [0, 0],
+                  [1, 2],
+                  [0, 0],
+                  [0, 0],
+                  [2, 3],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "C37",
+                label: "Optimiser les modèles IA",
+                levels: [0, 0, 0, 2, 0, 0, 3, 3],
+                rng: [
+                  [0, 0],
+                  [0, 0],
+                  [0, 0],
+                  [1, 2],
+                  [0, 0],
+                  [0, 0],
+                  [2, 3],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "C38",
+                label: "Intégrer l'IA en production",
+                levels: [0, 0, 0, 2, 0, 0, 3, 3],
+                rng: [
+                  [0, 0],
+                  [0, 0],
+                  [0, 0],
+                  [1, 2],
+                  [0, 0],
+                  [0, 0],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "C39",
+                label: "Analyse exploratoire (EDA)",
+                levels: [0, 0, 2, 3, 0, 0, 3, 3],
+                rng: [
+                  [0, 0],
+                  [0, 0],
+                  [1, 2],
+                  [2, 3],
+                  [0, 0],
+                  [0, 0],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "C40",
+                label: "Visualisations interactives",
+                levels: [0, 0, 2, 3, 0, 0, 3, 3],
+                rng: [
+                  [0, 0],
+                  [0, 0],
+                  [1, 2],
+                  [2, 3],
+                  [0, 0],
+                  [0, 0],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "C41",
+                label: "Tableaux de bord & rapports automatisés",
+                levels: [0, 0, 2, 3, 0, 0, 3, 3],
+                rng: [
+                  [0, 0],
+                  [0, 0],
+                  [1, 2],
+                  [3, 3],
+                  [0, 0],
+                  [0, 0],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+            ],
+          },
+          {
+            title: "Compétences Transversales",
+            type: "ct",
+            rows: [
+              {
+                code: "CT1",
+                label: "Planifier le travail individuel et collectif",
+                levels: [1, 0, 0, 1, 2, 3, 3, 3],
+                rng: [
+                  [1, 1],
+                  [0, 0],
+                  [0, 0],
+                  [1, 1],
+                  [2, 2],
+                  [3, 3],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "CT2",
+                label: "Piloter l'organisation du travail collectif",
+                levels: [1, 0, 0, 1, 2, 3, 3, 3],
+                rng: [
+                  [1, 1],
+                  [0, 0],
+                  [0, 0],
+                  [1, 1],
+                  [2, 2],
+                  [3, 3],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "CT3",
+                label: "Définir le périmètre d'un problème",
+                levels: [1, 2, 2, 2, 3, 3, 3, 3],
+                rng: [
+                  [1, 1],
+                  [1, 2],
+                  [2, 2],
+                  [2, 2],
+                  [3, 3],
+                  [3, 3],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "CT4",
+                label: "Rechercher des pistes de résolution",
+                levels: [1, 2, 2, 2, 3, 3, 3, 3],
+                rng: [
+                  [1, 1],
+                  [1, 2],
+                  [2, 2],
+                  [2, 2],
+                  [3, 3],
+                  [3, 3],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "CT5",
+                label: "Partager la solution (documentation)",
+                levels: [0, 1, 2, 2, 3, 3, 3, 3],
+                rng: [
+                  [0, 0],
+                  [1, 1],
+                  [2, 2],
+                  [2, 2],
+                  [3, 3],
+                  [3, 3],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "CT6",
+                label: "Présenter un travail réalisé",
+                levels: [0, 1, 2, 2, 3, 3, 3, 3],
+                rng: [
+                  [0, 0],
+                  [1, 1],
+                  [2, 2],
+                  [2, 2],
+                  [3, 3],
+                  [3, 3],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "CT7",
+                label: "S'intégrer à l'environnement professionnel",
+                levels: [0, 0, 0, 0, 0, 0, 0, 0],
+                rng: [
+                  [0, 0],
+                  [0, 0],
+                  [0, 0],
+                  [0, 0],
+                  [0, 0],
+                  [0, 0],
+                  [0, 0],
+                  [0, 0],
+                ],
+              },
+              {
+                code: "CT8",
+                label: "Interagir de façon constructive",
+                levels: [0, 0, 1, 0, 2, 3, 3, 3],
+                rng: [
+                  [0, 0],
+                  [0, 0],
+                  [1, 1],
+                  [0, 0],
+                  [1, 2],
+                  [3, 3],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+              {
+                code: "CT9",
+                label: "Faciliter un temps de travail collectif",
+                levels: [0, 0, 0, 1, 2, 3, 3, 3],
+                rng: [
+                  [0, 0],
+                  [0, 0],
+                  [0, 0],
+                  [1, 1],
+                  [2, 2],
+                  [3, 3],
+                  [3, 3],
+                  [3, 3],
+                ],
+              },
+            ],
+          },
+        ],
+        seg: [
+          {
+            start: 0.0,
+            dur: 0.5,
+            label: "Phase 0 · Prairie",
+            ph: "ph0",
+            h: 70,
+            c: 7,
+            t: 4,
+          },
+          {
+            start: 0.5,
+            dur: 0.5,
+            label: "Phase 1 · ETL & bases de données",
+            ph: "ph1",
+            h: 70,
+            c: 9,
+            t: 4,
+          },
+          {
+            start: 1.0,
+            dur: 1.0,
+            label: "Phase 2 · Infrastructure Data",
+            ph: "ph2",
+            h: 140,
+            c: 24,
+            t: 5,
+          },
+          {
+            start: 2.0,
+            dur: 0.5,
+            label: "Phase 3 · Concevoir ETL & BDD",
+            ph: "ph3",
+            h: 70,
+            c: 24,
+            t: 7,
+          },
+          {
+            start: 2.5,
+            dur: 0.5,
+            label: "Phase 4 · Data warehouse",
+            ph: "ph4",
+            h: 70,
+            c: 23,
+            t: 8,
+          },
+          {
+            start: 3.0,
+            dur: 0.5,
+            label: "Phase 5 · Data lake",
+            ph: "ph5",
+            h: 70,
+            c: 25,
+            t: 8,
+          },
+          {
+            start: 3.5,
+            dur: 0.5,
+            label: "Phase 6 · Solutions IA d'aide à la décision",
+            ph: "ph6",
+            h: 70,
+            c: 30,
+            t: 8,
+          },
+          {
+            start: 4.0,
+            dur: 0.5,
+            label: "Phase 7 · Préparation & examen",
+            ph: "ph7",
+            h: 70,
+            c: 40,
+            t: 8,
+          },
+        ],
+      };
+      const totalMonths = 18;
+      const lvLabels = [
+        "—",
+        "Niveau 1 · Imiter",
+        "Niveau 2 · Adapter",
+        "Niveau 3 · Transposer",
+      ];
+
+      // axis
+      const axis = document.getElementById("axis");
+      for (let i = 1; i <= totalMonths; i++) {
+        const d = document.createElement("div");
+        d.className = "month-tick";
+        d.textContent = "M" + i;
+        axis.appendChild(d);
+      }
+
+      // frise
+      const seg = DATA.seg;
+      const cycles = [];
+      for (let c = 0; c < totalMonths; c++) {
+        cycles.push({
+          start: c,
+          dur: 0.25,
+          label: "C",
+          ph: "centre-seg tiny",
+          tip: "1 semaine en centre",
+        });
+        cycles.push({
+          start: c + 0.25,
+          dur: 0.75,
+          label: "3 sem. entreprise",
+          ph: "stage-seg tiny",
+          tip: "3 semaines en entreprise",
+        });
+      }
+      const layers = [
+        {
+          label: "PHASES",
+          segments: seg.map((s) => ({
+            start: s.start,
+            dur: s.dur,
+            label: s.label,
+            ph: s.ph,
+          })),
+        },
+        {
+          label: "HEURES CENTRE",
+          segments: seg.map((s) => ({
+            start: s.start,
+            dur: s.dur,
+            label: s.h + "h",
+            ph: s.ph,
+          })),
+        },
+        { label: "RYTHME\nALTERNANCE", segments: cycles },
+        {
+          label: "PHASE 7\nCERTIF.",
+          segments: [
+            {
+              start: 16,
+              dur: 2,
+              label: "Préparation & examen — RNCP40167 (70h)",
+              ph: "ph7",
+            },
+          ],
+        },
+        {
+          label: "COMPÉTENCES\nC + CT",
+          segments: seg.map((s) => ({
+            start: s.start,
+            dur: s.dur,
+            label: s.c + " C · " + s.t + " CT",
+            ph: s.ph,
+          })),
+        },
+        {
+          label: "CERTIFICATION",
+          segments: [{ start: 17, dur: 1, label: "Titre niveau 7", ph: "ph4" }],
+        },
+      ];
+      const friseEl = document.getElementById("frise");
+      layers.forEach((layer) => {
+        const row = document.createElement("div");
+        row.className = "layer-row";
+        const l = document.createElement("div");
+        l.className = "layer-label";
+        l.style.whiteSpace = "pre-line";
+        l.textContent = layer.label;
+        row.appendChild(l);
+        const track = document.createElement("div");
+        track.className = "layer-track";
+        const g = document.createElement("div");
+        g.className = "grid-bg";
+        for (let i = 0; i < totalMonths; i++) {
+          const c = document.createElement("div");
+          c.className = "grid-cell";
+          g.appendChild(c);
+        }
+        track.appendChild(g);
+        layer.segments.forEach((s) => {
+          const el = document.createElement("div");
+          el.className = "segment " + s.ph;
+          el.style.left = (s.start / totalMonths) * 100 + "%";
+          el.style.width = "calc(" + (s.dur / totalMonths) * 100 + "% - 3px)";
+          el.title = s.tip || s.label;
+          el.innerHTML = '<span class="segment-label">' + s.label + "</span>";
+          track.appendChild(el);
+        });
+        row.appendChild(track);
+        friseEl.appendChild(row);
+      });
+
+      // légende
+      const leg = document.getElementById("phase-legend");
+      DATA.phases.forEach((p, i) => {
+        const h = DATA.seg[i].h;
+        const d = document.createElement("div");
+        d.className = "legend-item";
+        d.innerHTML =
+          '<div class="legend-dot" style="background:' +
+          p.color +
+          '"></div>' +
+          p.name +
+          " (" +
+          h +
+          "h)";
+        leg.appendChild(d);
+      });
+
+      // tooltip
+      const tt = document.getElementById("global-tooltip");
+      let vis = false;
+      function build(pi, lv, rng, label) {
+        const p = DATA.phases[pi];
+        const lvl =
+          rng[0] !== rng[1] && rng[0] > 0
+            ? "Niveau " + rng[0] + " à " + rng[1]
+            : lvLabels[lv];
+        let h =
+          '<div class="tt-header"><div class="tt-phase-dot" style="background:' +
+          p.color +
+          '"></div><div class="tt-title">' +
+          p.name +
+          '</div><div class="tt-level">' +
+          lvl +
+          "</div></div>";
+        h +=
+          '<div class="tt-section"><div class="tt-section-label">Compétence</div><div class="tt-tasks">' +
+          label +
+          "</div></div>";
+        if (lv === 0) {
+          h +=
+            '<div class="tt-empty">Compétence non mobilisée dans cette phase.</div>';
+          return h;
+        }
+        h +=
+          '<div class="tt-section"><div class="tt-section-label">Activités de la phase</div><ul class="tt-activities">' +
+          p.acts.map((a) => "<li>" + a + "</li>").join("") +
+          "</ul></div>";
+        h +=
+          '<div class="tt-section"><div class="tt-section-label">Outils envisagés</div><div class="tt-tools">' +
+          p.tools
+            .map((t) => '<span class="tt-tool">' + t + "</span>")
+            .join("") +
+          "</div></div>";
+        return h;
+      }
+      function pos(e) {
+        const m = 12,
+          w = tt.offsetWidth,
+          hh = tt.offsetHeight;
+        let x = e.clientX + m,
+          y = e.clientY - hh / 2;
+        if (x + w > innerWidth - m) x = e.clientX - w - m;
+        if (y < m) y = m;
+        if (y + hh > innerHeight - m) y = innerHeight - hh - m;
+        tt.style.left = x + "px";
+        tt.style.top = y + "px";
+      }
+      document.addEventListener("mousemove", (e) => {
+        if (vis) pos(e);
+      });
+
+      // heatmap
+      const grid = document.getElementById("heatmap");
+      const hd = document.createElement("div");
+      hd.className = "hm-cell-label";
+      hd.style.cssText =
+        "font-size:11px;color:var(--muted);font-family:'Space Mono',monospace;font-weight:700";
+      hd.textContent = "COMPÉTENCE";
+      grid.appendChild(hd);
+      const short = [
+        "Prairie",
+        "PH1",
+        "PH2",
+        "PH3",
+        "PH4",
+        "PH5",
+        "PH6",
+        "PH7",
+      ];
+      DATA.phases.forEach((p, i) => {
+        const c = document.createElement("div");
+        c.className = "hm-col-label";
+        c.style.color = p.color;
+        c.innerHTML =
+          short[i] +
+          '<br><span style="font-weight:400;font-size:9px;color:var(--muted)">' +
+          DATA.seg[i].h +
+          "h</span>";
+        grid.appendChild(c);
+      });
+      DATA.secs.forEach((s) => {
+        const sh = document.createElement("div");
+        sh.className = "hm-section-header";
+        sh.textContent = s.title;
+        grid.appendChild(sh);
+        s.rows.forEach((r) => {
+          const lc = document.createElement("div");
+          lc.className = "hm-cell-label";
+          const cs = document.createElement("span");
+          cs.className = "hm-code code-" + s.type;
+          cs.textContent = r.code;
+          lc.appendChild(cs);
+          lc.appendChild(document.createTextNode(r.label));
+          grid.appendChild(lc);
+          r.levels.forEach((lv, i) => {
+            const cell = document.createElement("div");
+            cell.className = "hm-cell lv" + lv + (lv > 0 ? " " + s.type : "");
+            if (lv > 0) cell.textContent = lv;
+            const html = build(i, lv, r.rng[i], r.code + " · " + r.label);
+            cell.addEventListener("mouseenter", (e) => {
+              tt.innerHTML = html;
+              tt.classList.add("visible");
+              vis = true;
+              pos(e);
+            });
+            cell.addEventListener("mouseleave", () => {
+              tt.classList.remove("visible");
+              vis = false;
+            });
+            grid.appendChild(cell);
+          });
+        });
+      });
+    </script>
+  </body>
+</html>
